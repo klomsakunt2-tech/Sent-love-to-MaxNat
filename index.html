@@ -26,7 +26,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
 .steps li{display:flex;align-items:center;gap:6px;background:var(--card);color:var(--ink);padding:6px 12px 6px 7px;border-radius:999px;font-size:14px;box-shadow:0 3px 10px #c9889933}
 .steps li:before{counter-increment:st;content:counter(st);width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
 .steps .ic{color:var(--accent)}
-.sub.hint{font-size:14px}
+.sub.hint{font-size:15px;margin-top:-8px}
 .paper .ic{color:var(--accent);margin-left:6px;width:14px;height:14px}
 .seal .ic{width:18px;height:18px;color:#fff;vertical-align:0}
 .empty .ic{color:#fff;margin-left:4px}
@@ -58,7 +58,10 @@ html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
 body{margin:0;min-height:100vh;font-family:"Itim","Noto Sans SC","PingFang SC","Microsoft YaHei",cursive;font-weight:400;font-style:normal;color:var(--ink);background:linear-gradient(180deg,var(--sky1),var(--sky2) 60%,var(--sky2)) fixed;overflow-x:hidden}
 h1{font-family:'Pacifico','Itim',cursive;font-weight:400;font-size:clamp(28px,6vw,48px);margin:0;color:var(--accent);text-align:center}
 .hero{display:flex;flex-direction:column;align-items:center;gap:14px;padding:28px 16px 8px}
-.sub{color:var(--muted);text-align:center;max-width:520px;margin:0;line-height:1.6}
+.sub{color:var(--muted);text-align:center;max-width:100%;margin:0;line-height:1.6;text-wrap:balance}
+.sub span{display:inline-block}
+.sub>span{display:block}
+.sub>span:first-child{white-space:nowrap}
 /* envelope */
 .env{position:relative;width:min(300px,78vw);aspect-ratio:3/2;margin:10px auto}
 .env .back{position:absolute;inset:0;background:var(--env2);border-radius:10px;box-shadow:var(--shadow)}
@@ -114,9 +117,8 @@ input{border-bottom:1px dashed var(--muted);padding:4px 0;margin-bottom:10px}
 <div class="lang" id="lang"><button data-l="th">ไทย</button><button data-l="en">EN</button><button data-l="zh">中文</button></div>
 <div class="hero">
   <h1>Sent love to MaxNat</h1>
-  <p class="sub"><span>ใกล้ปีใหม่แล้วน้าา มาส่งความรักให้แม้กณฐด้วยการเขียนจดหมายจุ้บจิ้บกันนะค้าบ</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11Z" fill="currentColor"/></svg></p>
+  <p class="sub"><span><span>มาส่งความรักให้แม้กณฐด้วยการเขียนจดหมายจุ้บจิ้บกันนะค้าบ</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11Z" fill="currentColor"/></svg></span><span>แวะอ่านจดหมายของเพื่อน ๆ บนต้นไม้ได้ด้วยน้าา</span></p>
   <ol class="steps"><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a2 2 0 0 1 3 0l.5.5a2 2 0 0 1 0 3L8.5 19 4 20Z" fill="currentColor"/></svg><span>เขียนข้อความ</span></li><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 7.5 12 13.5l8.5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ใส่ซอง</span></li><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="7" fill="currentColor"/><rect x="10.8" y="13" width="2.4" height="8" rx="1" fill="currentColor"/></svg><span>แขวนที่ต้นไม้</span></li></ol>
-  <p class="sub hint"><span>แวะอ่านจดหมายของเพื่อน ๆ บนต้นไม้ได้ด้วยนะ</span></p>
   <div class="env" id="env">
     <div class="back"></div>
     <div class="paper" id="envPaper"><span>ถึง แม้กณฐ</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11Z" fill="currentColor"/></svg></div>
@@ -264,11 +266,11 @@ return `<div class='pet' style='bottom:${k.bot}%;--d:${k.d}s'><svg viewBox='0 0 
 $('treewrap').insertAdjacentHTML('beforeend',PETS.map(pet).join(''));
 const LI={th:0,en:1,zh:2};
 const W=[
-['ใกล้ปีใหม่แล้วน้าา มาส่งความรักให้แม้กณฐด้วยการเขียนจดหมายจุ้บจิ้บกันนะค้าบ','New Year is almost here! Let’s send lots of love to MaxNat with sweet little letters.','新年快到啦，一起写甜甜的小信，把爱送给 MaxNat 吧！'],
+['มาส่งความรักให้แม้กณฐด้วยการเขียนจดหมายจุ้บจิ้บกันนะค้าบ','Let’s send lots of love to MaxNat with sweet little letters.','一起写甜甜的小信，把爱送给 MaxNat 吧！'],
 ['เขียนข้อความ','Write a note','写下留言'],
 ['ใส่ซอง','Seal it in an envelope','装进信封'],
 ['แขวนที่ต้นไม้','Hang it on the tree','挂到树上'],
-['แวะอ่านจดหมายของเพื่อน ๆ บนต้นไม้ได้ด้วยนะ','Stop by and read your friends’ letters on the tree too.','也欢迎来读读大家挂在树上的信哦。'],
+['แวะอ่านจดหมายของเพื่อน ๆ บนต้นไม้ได้ด้วยน้าา','Stop by and read your friends’ letters on the tree too.','也欢迎来读读大家挂在树上的信哦。'],
 ['ถึง แม้กณฐ','To MaxNat','致 MaxNat'],
 [' เขียนจดหมาย',' Write a letter',' 写信'],
 ['ยังไม่มีจดหมาย มาเป็นคนแรกกันนะ','No letters yet — be the first!','还没有信件，来当第一个吧！'],
@@ -310,10 +312,17 @@ function applyLang(){
     const r=WM[e.__p];if(r)e.setAttribute('placeholder',r[i]);
   });
 }
+function fitLine(){
+  const el=document.querySelector('.sub>span:first-child'),box=document.querySelector('.hero');
+  if(!el||!box)return;
+  const p=el.parentNode;p.style.fontSize='';
+  let fs=parseFloat(getComputedStyle(p).fontSize);const max=box.clientWidth-32;
+  while(el.scrollWidth>max&&fs>10){fs-=.5;p.style.fontSize=fs+'px'}
+}
 function setLang(l){
   lang=l;try{localStorage.setItem('lang',l)}catch(e){}
   document.documentElement.lang=l;
-  applyLang();
+  applyLang();fitLine();
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));
   render();
   const cur=letters.find(x=>x.id===openId);
@@ -321,6 +330,8 @@ function setLang(l){
 }
 document.querySelectorAll('#lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
 setLang(lang);
+addEventListener('resize',fitLine);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitLine);
 render();
 (async()=>{
   try{
