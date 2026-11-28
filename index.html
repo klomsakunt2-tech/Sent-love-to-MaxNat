@@ -22,6 +22,11 @@ html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
 .lang button.on{background:var(--accent);color:#fff}
 .ic{width:1.1em;height:1.1em;flex:none;display:inline-block;vertical-align:-.18em}
 .sub .ic{color:var(--accent);margin-left:4px;width:1.2em;height:1.2em}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:560px;counter-reset:st}
+.steps li{display:flex;align-items:center;gap:6px;background:var(--card);color:var(--ink);padding:6px 12px 6px 7px;border-radius:999px;font-size:14px;box-shadow:0 3px 10px #c9889933}
+.steps li:before{counter-increment:st;content:counter(st);width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
+.steps .ic{color:var(--accent)}
+.sub.hint{font-size:14px}
 .paper .ic{color:var(--accent);margin-left:6px;width:14px;height:14px}
 .seal .ic{width:18px;height:18px;color:#fff;vertical-align:0}
 .empty .ic{color:#fff;margin-left:4px}
@@ -109,7 +114,9 @@ input{border-bottom:1px dashed var(--muted);padding:4px 0;margin-bottom:10px}
 <div class="lang" id="lang"><button data-l="th">ไทย</button><button data-l="en">EN</button><button data-l="zh">中文</button></div>
 <div class="hero">
   <h1>Sent love to MaxNat</h1>
-  <p class="sub"><span>มาเขียนจดหมายถึงแม้กณฐไปด้วยกันน้าา</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 7.5 12 13.5l8.5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
+  <p class="sub"><span>ใกล้ปีใหม่แล้วน้าา มาส่งความรักให้แม้กณฐด้วยการเขียนจดหมายจุ้บจิ้บกันนะค้าบ</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11Z" fill="currentColor"/></svg></p>
+  <ol class="steps"><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a2 2 0 0 1 3 0l.5.5a2 2 0 0 1 0 3L8.5 19 4 20Z" fill="currentColor"/></svg><span>เขียนข้อความ</span></li><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 7.5 12 13.5l8.5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ใส่ซอง</span></li><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="7" fill="currentColor"/><rect x="10.8" y="13" width="2.4" height="8" rx="1" fill="currentColor"/></svg><span>แขวนที่ต้นไม้</span></li></ol>
+  <p class="sub hint"><span>แวะอ่านจดหมายของเพื่อน ๆ บนต้นไม้ได้ด้วยนะ</span></p>
   <div class="env" id="env">
     <div class="back"></div>
     <div class="paper" id="envPaper"><span>ถึง แม้กณฐ</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11Z" fill="currentColor"/></svg></div>
@@ -151,7 +158,7 @@ input{border-bottom:1px dashed var(--muted);padding:4px 0;margin-bottom:10px}
   <div class="sheet" id="sheet">
     <button class="x" data-close>×</button>
     <h2>ถึง แม้กณฐ,</h2>
-    <textarea id="msg" maxlength="400" placeholder="เขียนข้อความจากใจที่นี่..."></textarea>
+    <textarea id="msg" maxlength="400" placeholder="สามารถเขียนข้อความได้ที่นี่"></textarea>
     <label>จาก (ชื่อ / นามแฝง)</label>
     <input id="name" maxlength="30" placeholder="ชื่อ / นามแฝง">
     <div class="row">
@@ -257,12 +264,16 @@ return `<div class='pet' style='bottom:${k.bot}%;--d:${k.d}s'><svg viewBox='0 0 
 $('treewrap').insertAdjacentHTML('beforeend',PETS.map(pet).join(''));
 const LI={th:0,en:1,zh:2};
 const W=[
-['มาเขียนจดหมายถึงแม้กณฐไปด้วยกันน้าา','Let’s write letters to MaxNat together!','一起来给 MaxNat 写信吧～'],
+['ใกล้ปีใหม่แล้วน้าา มาส่งความรักให้แม้กณฐด้วยการเขียนจดหมายจุ้บจิ้บกันนะค้าบ','New Year is almost here! Let’s send lots of love to MaxNat with sweet little letters.','新年快到啦，一起写甜甜的小信，把爱送给 MaxNat 吧！'],
+['เขียนข้อความ','Write a note','写下留言'],
+['ใส่ซอง','Seal it in an envelope','装进信封'],
+['แขวนที่ต้นไม้','Hang it on the tree','挂到树上'],
+['แวะอ่านจดหมายของเพื่อน ๆ บนต้นไม้ได้ด้วยนะ','Stop by and read your friends’ letters on the tree too.','也欢迎来读读大家挂在树上的信哦。'],
 ['ถึง แม้กณฐ','To MaxNat','致 MaxNat'],
 [' เขียนจดหมาย',' Write a letter',' 写信'],
 ['ยังไม่มีจดหมาย มาเป็นคนแรกกันนะ','No letters yet — be the first!','还没有信件，来当第一个吧！'],
 ['ถึง แม้กณฐ,','To MaxNat,','致 MaxNat：'],
-['เขียนข้อความจากใจที่นี่...','Write from the heart here...','在这里写下你的心意……'],
+['สามารถเขียนข้อความได้ที่นี่','You can write your message here','可以在这里写下你的留言'],
 ['จาก (ชื่อ / นามแฝง)','From (name / nickname)','来自（姓名 / 昵称）'],
 ['ชื่อ / นามแฝง','Name / nickname','姓名 / 昵称'],
 ['ยกเลิก','Cancel','取消'],
