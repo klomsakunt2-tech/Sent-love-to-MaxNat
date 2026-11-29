@@ -137,7 +137,8 @@ input{border-bottom:1px dashed var(--muted);padding:4px 0;margin-bottom:10px}
     <g class="cloud" fill="#fff" opacity=".85" style="animation-duration:18s"><ellipse cx="600" cy="50" rx="50" ry="16"/><ellipse cx="625" cy="36" rx="30" ry="18"/></g>
     <path d="M-600 560 Q-200 470 200 540 T900 520 T1500 540 V700 H-600Z" fill="var(--grass1)"/>
     <path d="M-600 625 Q0 575 450 612 T1500 600 V700 H-600Z" fill="var(--grass2)"/>
-    <path d="M410 700 C420 560 430 470 438 400 L462 400 C470 470 480 560 490 700Z" fill="var(--trunk)"/>
+    <ellipse cx="450" cy="644" rx="64" ry="9" fill="#000" opacity=".12"/>
+    <path d="M406 644 C420 560 430 470 438 400 L462 400 C470 470 480 560 494 644Z" fill="var(--trunk)"/>
     <path d="M450 470 C400 430 340 410 290 360" stroke="var(--trunk)" stroke-width="14" fill="none" stroke-linecap="round"/>
     <path d="M452 450 C510 410 570 400 620 350" stroke="var(--trunk)" stroke-width="14" fill="none" stroke-linecap="round"/>
     <g>
@@ -247,7 +248,7 @@ $('delBtn').onclick=async()=>{
   try{await db.collection('letters').doc(openId).delete();closeAll()}catch(e){toast(t('delfail'))}
 };
 (function(){let s='',seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;const C=['#ff9ebb','#ffd966','#ffffff','#c9a8ff','#ff8a8a'];
-for(let i=0;i<44;i++){const x=-10+i*21+rnd()*14,y=600+rnd()*85;
+for(let i=0;i<44;i++){const x=-10+i*21+rnd()*14,y=658+rnd()*34;if(x>380&&x<520)continue;
 if(i%3==0){s+=`<path d="M${x} ${y}q-4 -16 -9 -22M${x} ${y}q1 -19 3 -27M${x} ${y}q5 -14 10 -19" stroke="var(--grass3)" stroke-width="3" fill="none" stroke-linecap="round"/>`}
 else{const c=C[i%5],h=14+rnd()*14;s+=`<path d="M${x} ${y}v${-h}" stroke="var(--grass3)" stroke-width="2.5"/>`;
 for(let k=0;k<5;k++){const a=k*1.2566;s+=`<circle cx="${x+Math.cos(a)*4.5}" cy="${y-h+Math.sin(a)*4.5}" r="3.6" fill="${c}"/>`}
@@ -288,7 +289,7 @@ const W=[
 const WM={};W.forEach(r=>WM[r[0]]=r);
 const S={
 nomsg:['เขียนข้อความก่อนนะ','Please write a message first','请先写点内容哦'],
-sendfail:['ส่งไม่สำเร็จ — ต้องมีสิทธิ์ผู้ร่วมแก้ไข (Contributor) ของหน้านี้','Could not send — you need Contributor access to this page','发送失败——需要此页面的“贡献者”权限'],
+sendfail:['ส่งจดหมายไม่สำเร็จ ลองใหม่อีกครั้งนะ','Could not send your letter. Please try again.','信件发送失败，请再试一次。'],
 offline:['โหมดออฟไลน์: จดหมายจะอยู่แค่ในหน้านี้','Offline mode: your letter stays on this page only','离线模式：信件仅保留在本页面'],
 delfail:['ลบไม่สำเร็จ','Could not delete','删除失败'],
 loadfail:['โหลดจดหมายไม่สำเร็จ','Could not load letters','信件加载失败'],
@@ -333,11 +334,29 @@ setLang(lang);
 addEventListener('resize',fitLine);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitLine);
 render();
+const FB_CONFIG={apiKey:"AIzaSyCKPtwSbtJjD3FjkA30hpvxc6Pxh3MFxN8",authDomain:"sent-love-to-maxnat.firebaseapp.com",projectId:"sent-love-to-maxnat",storageBucket:"sent-love-to-maxnat.firebasestorage.app",messagingSenderId:"818583148977",appId:"1:818583148977:web:2cc2e0a3923c78ee2b0590",measurementId:"G-G70GCCXJCV"};
+async function initFirebase(){
+  const V='https://www.gstatic.com/firebasejs/10.14.1/';
+  const A=await import(V+'firebase-app.js'),F=await import(V+'firebase-firestore.js');
+  const app=A.initializeApp(FB_CONFIG),fs=F.getFirestore(app);
+  try{const N=await import(V+'firebase-analytics.js');N.getAnalytics(app)}catch(e){}
+  return{collection:c=>({
+    doc:id=>({
+      set:d=>F.setDoc(F.doc(fs,c,id),{text:d.text,name:d.name,createdAt:d.createdAt}),
+      delete:()=>F.deleteDoc(F.doc(fs,c,id))
+    }),
+    orderBy:(f,dir)=>({onSnapshot:(ok,err)=>F.onSnapshot(F.query(F.collection(fs,c),F.orderBy(f,dir)),s=>ok({docs:s.docs}),err)})
+  })};
+}
 (async()=>{
   try{
-    const user=await claude.use('user');
-    canEdit=user?!!(await user.canEdit()):false;
-    db=await claude.use('db');
+    if(typeof claude!=='undefined'){
+      const user=await claude.use('user');
+      canEdit=user?!!(await user.canEdit()):false;
+      db=await claude.use('db');
+    }else{
+      db=await initFirebase();
+    }
     if(db){
       let first=true;
       db.collection('letters').orderBy('createdAt','asc').onSnapshot(snap=>{
