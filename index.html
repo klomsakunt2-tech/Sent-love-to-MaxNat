@@ -111,6 +111,15 @@ input{border-bottom:1px dashed var(--muted);padding:4px 0;margin-bottom:10px}
 .x{position:absolute;right:10px;top:6px;background:none;border:0;font-size:24px;color:var(--muted);cursor:pointer}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg1);padding:10px 18px;border-radius:999px;font-size:14px;z-index:99;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
+.grass{background:var(--grass2);padding:4px 12px 40px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.grass .count{background:none;padding:0;min-height:0}
+#allBtn{background:#fff;color:var(--accent);box-shadow:0 4px 12px #0003}
+.sheet.all{background-image:none;width:min(560px,100%);max-height:86vh;display:flex;flex-direction:column}
+.list{overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:2px;min-height:80px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.itxt{white-space:pre-wrap;word-break:break-word;line-height:1.7}
+.ifrom{text-align:right;color:var(--accent);margin-top:4px}
+.list .none{text-align:center;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -155,7 +164,7 @@ input{border-bottom:1px dashed var(--muted);padding:4px 0;margin-bottom:10px}
   <span class="bf" style="left:12%;top:62%"><svg viewBox="0 0 40 30"><g class="w"><path d="M20 15C14 2 3 2 4 11c1 6 9 7 16 4Z" fill="#ffb3cb"/><path d="M20 15C26 2 37 2 36 11c-1 6-9 7-16 4Z" fill="#ffb3cb"/><path d="M20 15C13 18 7 20 9 25c2 4 9 1 11-10Z" fill="#ffd9e5"/><path d="M20 15C27 18 33 20 31 25c-2 4-9 1-11-10Z" fill="#ffd9e5"/><circle cx="11" cy="9" r="2" fill="#fff" opacity=".75"/><circle cx="29" cy="9" r="2" fill="#fff" opacity=".75"/></g><path d="M20 9v13" stroke="#8a6479" stroke-width="2" stroke-linecap="round"/><path d="M20 9q-3 -5 -5 -6M20 9q3 -5 5 -6" stroke="#8a6479" stroke-width="1" fill="none" stroke-linecap="round"/></svg></span><span class="bf" style="left:78%;top:48%;animation-delay:-4s"><svg viewBox="0 0 40 30"><g class="w"><path d="M20 15C14 2 3 2 4 11c1 6 9 7 16 4Z" fill="#8ec9ff"/><path d="M20 15C26 2 37 2 36 11c-1 6-9 7-16 4Z" fill="#8ec9ff"/><path d="M20 15C13 18 7 20 9 25c2 4 9 1 11-10Z" fill="#c4e4ff"/><path d="M20 15C27 18 33 20 31 25c-2 4-9 1-11-10Z" fill="#c4e4ff"/><circle cx="11" cy="9" r="2" fill="#fff" opacity=".75"/><circle cx="29" cy="9" r="2" fill="#fff" opacity=".75"/></g><path d="M20 9v13" stroke="#5b7f9c" stroke-width="2" stroke-linecap="round"/><path d="M20 9q-3 -5 -5 -6M20 9q3 -5 5 -6" stroke="#5b7f9c" stroke-width="1" fill="none" stroke-linecap="round"/></svg></span>
   <div class="empty" id="empty"><span>ยังไม่มีจดหมาย มาเป็นคนแรกกันนะ</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11Z" fill="currentColor"/></svg></div>
 </div>
-<div class="count" id="count"></div>
+<div class="grass"><div class="count" id="count"></div><button class="btn" id="allBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>ดูจดหมายทั้งหมด</span></button></div>
 
 <div class="modal" id="writeModal">
   <div class="sheet" id="sheet">
@@ -179,6 +188,14 @@ input{border-bottom:1px dashed var(--muted);padding:4px 0;margin-bottom:10px}
     <div class="read" id="rText"></div>
     <div class="from" id="rFrom"></div>
     <div class="row"><button class="btn ghost" id="delBtn" hidden>ลบจดหมายนี้</button><button class="btn" data-close>ปิด</button></div>
+  </div>
+</div>
+<div class="modal" id="allModal">
+  <div class="sheet all">
+    <button class="x" data-close>×</button>
+    <h2>จดหมายทั้งหมด</h2>
+    <div class="list" id="allList"></div>
+    <div class="row"><button class="btn" data-close>ปิด</button></div>
   </div>
 </div>
 <div class="modal" id="thanksModal">
@@ -214,6 +231,7 @@ function render(){
   $('empty').style.display=letters.length?'none':'block';
   $('count').textContent=letters.length?t('count',letters.length):'';
   newId=null;
+  if($('allModal').classList.contains('show'))renderAll();
 }
 function openLetter(l){
   openId=l.id;$('rText').textContent=l.text;$('rFrom').textContent=l.name?t('from')+l.name:'';
@@ -265,6 +283,17 @@ const dear=k.cat?'':`<ellipse cx='46' cy='18' rx='4' ry='7.5' transform='rotate(
 const stripes=k.st?`<path d='M24 17q1 5 0 6M30 16q1 5 0 7M36 17q1 5 0 6' stroke='#e8801f' stroke-width='2.2' stroke-linecap='round' fill='none'/>`:'';
 return `<div class='pet' style='bottom:${k.bot}%;--d:${k.d}s'><svg viewBox='0 0 66 46'><g class='bn'>${lg(15,'a')}${lg(22,'b')}<g class='tl'>${tl}</g><ellipse cx='30' cy='26' rx='18' ry='10' fill='${k.n}'${st}/>${stripes}${lg(38,'b')}${lg(45,'a')}${ears}<circle cx='50' cy='19' r='9.5' fill='${k.n}'${st}/>${dear}${face}</g></svg></div>`}
 $('treewrap').insertAdjacentHTML('beforeend',PETS.map(pet).join(''));
+function renderAll(){
+  const box=$('allList');box.textContent='';
+  if(!letters.length){const e=document.createElement('p');e.className='none';e.textContent=t('none');box.appendChild(e);return}
+  [...letters].reverse().forEach(l=>{
+    const d=document.createElement('div');d.className='item';
+    const x=document.createElement('div');x.className='itxt';x.textContent=l.text;d.appendChild(x);
+    if(l.name){const f=document.createElement('div');f.className='ifrom';f.textContent=t('from')+l.name;d.appendChild(f)}
+    box.appendChild(d);
+  });
+}
+$('allBtn').onclick=()=>{renderAll();$('allModal').classList.add('show')};
 const LI={th:0,en:1,zh:2};
 const W=[
 ['มาส่งความรักให้แม้กณฐด้วยการเขียนจดหมายจุ้บจิ้บกันนะค้าบ','Let’s send lots of love to MaxNat with sweet little letters.','一起写甜甜的小信，把爱送给 MaxNat 吧！'],
@@ -281,6 +310,8 @@ const W=[
 ['ชื่อ / นามแฝง','Name / nickname','姓名 / 昵称'],
 ['ยกเลิก','Cancel','取消'],
 ['ใส่ซอง แล้วแขวนที่ต้นไม้','Seal it & hang it on the tree','装进信封，挂到树上'],
+['ดูจดหมายทั้งหมด','Read all letters','查看所有信件'],
+['จดหมายทั้งหมด','All letters','全部信件'],
 ['ลบจดหมายนี้','Delete this letter','删除这封信'],
 ['ปิด','Close','关闭'],
 ['ขอบคุณที่มอบความรักให้แม้กณฐเป็นอย่างดี','Thank you for sending so much love to MaxNat','谢谢你把满满的爱送给 MaxNat'],
@@ -288,6 +319,7 @@ const W=[
 ];
 const WM={};W.forEach(r=>WM[r[0]]=r);
 const S={
+none:['ยังไม่มีจดหมาย','No letters yet','还没有信件'],
 nomsg:['เขียนข้อความก่อนนะ','Please write a message first','请先写点内容哦'],
 sendfail:['ส่งจดหมายไม่สำเร็จ ลองใหม่อีกครั้งนะ','Could not send your letter. Please try again.','信件发送失败，请再试一次。'],
 offline:['โหมดออฟไลน์: จดหมายจะอยู่แค่ในหน้านี้','Offline mode: your letter stays on this page only','离线模式：信件仅保留在本页面'],
@@ -303,7 +335,7 @@ function t(k,n){const v=S[k][LI[lang]];return typeof v==='function'?v(n):v}
 function applyLang(){
   const i=LI[lang],w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
   while(n=w.nextNode()){
-    if(n.parentNode.closest('script,style,#rText,#rFrom,#count,#letters'))continue;
+    if(n.parentNode.closest('script,style,#rText,#rFrom,#count,#letters,#allList'))continue;
     if(n.__o===undefined)n.__o=n.nodeValue;
     const k=n.__o.trim(),r=WM[k];
     if(r)n.nodeValue=n.__o.replace(k,r[i]);
